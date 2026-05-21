@@ -1,0 +1,253 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Mosbak Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.1/flowbite.min.css" rel="stylesheet" />
+    <style>
+        .nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;font-size:0.875rem;font-weight:500;color:#374151;text-decoration:none;transition:background 0.15s;}
+        .nav-item:hover{background:#F3F4F6;color:#111827;}
+        .nav-active{background:#EFF6FF;color:#1D4ED8;font-weight:600;}
+        .nav-section{font-size:0.65rem;font-weight:700;letter-spacing:0.08em;color:#9CA3AF;text-transform:uppercase;padding:16px 14px 4px;}
+        .nav-icon{width:18px;height:18px;flex-shrink:0;}
+        .store-banner{background-color:#0D1B3E;border-radius:0.75rem;overflow:hidden;position:relative;min-height:160px;}
+        .store-banner::before{content:'';position:absolute;top:-80px;right:-80px;width:320px;height:320px;border-radius:50%;border:6px solid rgba(232,193,56,0.35);pointer-events:none;}
+        .store-banner::after{content:'';position:absolute;top:-60px;right:-60px;width:260px;height:260px;border-radius:50%;border:3px solid rgba(192,57,43,0.3);pointer-events:none;}
+        .banner-bottom-bar{position:absolute;bottom:0;left:0;right:0;height:6px;display:flex;}
+        .banner-bottom-bar span:nth-child(1){background:#C0392B;flex:1;}
+        .banner-bottom-bar span:nth-child(2){background:#E8C138;flex:1;}
+        .banner-bottom-bar span:nth-child(3){background:#1A2F5E;flex:1;}
+        .welcome-label{font-size:11px;letter-spacing:3px;color:#8CA0C4;text-transform:uppercase;}
+        .store-name{font-size:36px;font-weight:800;color:#FFFFFF;letter-spacing:1px;line-height:1;}
+        .store-sub{font-size:12px;font-weight:700;color:#C0392B;letter-spacing:3px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+        .store-sub::before,.store-sub::after{content:'';display:block;width:28px;height:3px;background:#C0392B;border-radius:2px;}
+        .store-tagline{font-size:11px;letter-spacing:2px;color:#8CA0C4;}
+        .banner-logo{height:80px;width:80px;object-fit:contain;flex-shrink:0;}
+        .banner-badge{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:110px;height:110px;border-radius:50%;background:#1A2F5E;border:1.5px solid #2A4080;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+        .banner-badge::before{content:'';position:absolute;inset:6px;border-radius:50%;border:1px solid rgba(232,193,56,0.45);pointer-events:none;}
+        .open-pill{background:#1B6B3A;color:#4ADE80;font-size:10px;font-weight:700;letter-spacing:2px;padding:3px 10px;border-radius:999px;}
+        @media(max-width:480px){.store-name{font-size:24px;}.banner-badge{display:none;}}
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar" type="button"
+        class="inline-flex items-center p-2 mt-3 ms-3 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200">
+        <span class="sr-only">Open sidebar</span>
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path clip-rule="evenodd" fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 5A.75.75 0 012.75 9h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 9.75zm0 5A.75.75 0 012.75 14h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z"/>
+        </svg>
+    </button>
+
+    <aside id="logo-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0 flex flex-col" aria-label="Sidebar">
+        <div class="flex flex-col h-full bg-white border-r border-gray-200">
+            <div class="px-4 py-5 border-b border-gray-100">
+                <div class="flex items-center gap-3 mb-3">
+                    <img src="{% static 'images/Store.jpg' %}" class="h-10 w-10 rounded-xl object-cover" alt="Logo">
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm leading-tight">Mosbak Store</p>
+                        <p class="text-xs text-gray-400">Employee Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 rounded-lg px-3 py-2">
+                    <div class="w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold text-blue-700">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-blue-800">{{ request.user.username }}</p>
+                        <span class="text-xs bg-blue-200 text-blue-700 px-1.5 py-0.5 rounded font-semibold">Employee</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-3 py-2">
+                <p class="nav-section">Menu</p>
+                <a href="/employee/dashboard/" class="nav-item nav-active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+
+                <p class="nav-section">Inventory</p>
+                <a href="/stock/" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                    Stock List
+                </a>
+                <a href="/stock/add/" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    Add Stock
+                </a>
+
+                <p class="nav-section">Operations</p>
+                <a href="/sales/" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.96-1.62L23 6H6"/>
+                    </svg>
+                    Sales
+                </a>
+                <a href="/sales/add/" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    Add Sale
+                </a>
+                <a href="/analytics/" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+                    </svg>
+                    Analytics
+                </a>
+            </div>
+
+            <div class="px-3 py-4 border-t border-gray-100">
+                <a href="/logout/" class="nav-item text-red-500 hover:bg-red-50">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="p-4 sm:ml-64">
+        <div class="store-banner mb-6 p-8">
+            <div style="display:flex;align-items:center;gap:20px;position:relative;z-index:10;">
+                <img src="{% static 'images/Store.jpg' %}" alt="Mosbak Store Logo" class="banner-logo">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                    <p class="welcome-label">Welcome, {{ request.user.username }}</p>
+                    <h1 class="store-name">MOSBAK</h1>
+                    <p class="store-sub">Sari Sari Store</p>
+                    <p class="store-tagline">Tapat &bull; Sulit &bull; Kapitbahay</p>
+                </div>
+            </div>
+            <div class="banner-badge">
+                <svg width="40" height="36" viewBox="0 0 40 36" fill="none">
+                    <polyline points="0,20 20,2 40,20" stroke="#E8C138" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <rect x="6" y="20" width="28" height="14" rx="1.5" fill="#0D1B3E" stroke="#4A6CB0" stroke-width="1.5"/>
+                    <rect x="14" y="26" width="12" height="8" rx="1" fill="#0D1B3E" stroke="#E8C138" stroke-width="1.2"/>
+                    <rect x="8" y="22" width="6" height="5" rx="1" fill="#E8C138" opacity="0.7"/>
+                    <rect x="26" y="22" width="6" height="5" rx="1" fill="#E8C138" opacity="0.7"/>
+                </svg>
+                <span class="open-pill">OPEN</span>
+            </div>
+            <div class="banner-bottom-bar"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="/sales/" class="bg-white rounded-xl p-6 shadow hover:shadow-md transition flex items-center gap-4 border-l-4 border-blue-600">
+                <div class="w-10 h-10 flex items-center justify-center bg-blue-50 rounded-lg">
+                    <svg class="w-6 h-6 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.96-1.62L23 6H6"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-800">Sales</p>
+                    <p class="text-xs text-gray-500">Record & view sales</p>
+                </div>
+            </a>
+            <a href="/stock/" class="bg-white rounded-xl p-6 shadow hover:shadow-md transition flex items-center gap-4 border-l-4 border-green-600">
+                <div class="w-10 h-10 flex items-center justify-center bg-green-50 rounded-lg">
+                    <svg class="w-6 h-6 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-800">Stock</p>
+                    <p class="text-xs text-gray-500">Manage stock in</p>
+                </div>
+            </a>
+            <a href="/analytics/" class="bg-white rounded-xl p-6 shadow hover:shadow-md transition flex items-center gap-4 border-l-4 border-yellow-500">
+                <div class="w-10 h-10 flex items-center justify-center bg-yellow-50 rounded-lg">
+                    <svg class="w-6 h-6 text-yellow-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-gray-800">Analytics</p>
+                    <p class="text-xs text-gray-500">View store performance</p>
+                </div>
+            </a>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-6">
+            <div class="bg-white rounded-xl shadow p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-gray-800 text-sm">Recent Sales</h2>
+                    <a href="/sales/" class="text-xs text-blue-600 font-semibold hover:underline">View all</a>
+                </div>
+                {% if recent_sales %}
+                <ul class="divide-y divide-gray-100">
+                    {% for sale in recent_sales %}
+                    <li class="py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.96-1.62L23 6H6"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-800">{{ sale.product.name }}</p>
+                                <p class="text-xs text-gray-400">Qty: {{ sale.quantity_sold }} &bull; {{ sale.date_sold|date:"M d, Y h:i A" }}</p>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold text-green-600">₱{{ sale.total_price }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-xs text-gray-400 text-center py-6">No sales recorded yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-bold text-gray-800 text-sm">Recent Stock In</h2>
+                    <a href="/stock/" class="text-xs text-blue-600 font-semibold hover:underline">View all</a>
+                </div>
+                {% if recent_stocks %}
+                <ul class="divide-y divide-gray-100">
+                    {% for stock in recent_stocks %}
+                    <li class="py-3 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-yellow-50 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-yellow-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-gray-800">{{ stock.product.name }}</p>
+                                <p class="text-xs text-gray-400">From: {{ stock.supplier.name }} &bull; {{ stock.date|date:"M d, Y h:i A" }}</p>
+                            </div>
+                        </div>
+                        <span class="text-sm font-bold text-yellow-600">+{{ stock.quantity_added }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-xs text-gray-400 text-center py-6">No stock entries yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.1/flowbite.min.js"></script>
+</body>
+</html>

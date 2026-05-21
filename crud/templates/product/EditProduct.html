@@ -1,0 +1,106 @@
+{% extends "layout/base.html" %}
+{% block title %} Edit Product {% endblock title %}
+
+{% block content %}
+
+{% include "include/Sidebar.html" %}
+{% include "include/ToastMessage.html" %}
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14 bg-[#F5F7FA] min-h-screen">
+
+    <div class="mb-5">
+        <h1 class="text-xl font-bold text-[#1E3A5F]">Edit Product</h1>
+        <p class="text-xs text-[#5A7A9F] mt-0.5">Update the details for this product</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mx-auto w-full md:w-1/3 bg-white border border-[#D0DBE8] rounded-sm shadow-sm p-5">
+
+            <label for="name" class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Product Name</label>
+            <input
+                type="text"
+                name="name"
+                id="name"
+                value="{{ product.name }}"
+                class="bg-[#F5F7FA] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#1E3A5F] block text-sm rounded-sm w-full focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] transition-colors duration-150"
+                required
+            />
+
+            <label for="category" class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Category</label>
+            <select
+                name="category"
+                id="category"
+                class="bg-[#F5F7FA] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#1E3A5F] block text-sm rounded-sm w-full focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] transition-colors duration-150"
+            >
+                <option value="">Select Category</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if product.category.id == category.id %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="quantity" class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Quantity</label>
+            <input
+                type="number"
+                name="quantity"
+                id="quantity"
+                value="{{ product.quantity }}"
+                class="bg-[#F5F7FA] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#1E3A5F] block text-sm rounded-sm w-full focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] transition-colors duration-150"
+                min="0"
+            />
+
+            <label for="buying_price" class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Buying Price</label>
+            <input
+                type="number"
+                step="0.01"
+                name="buying_price"
+                id="buying_price"
+                value="{{ product.buying_price }}"
+                class="bg-[#F5F7FA] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#1E3A5F] block text-sm rounded-sm w-full focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] transition-colors duration-150"
+                min="0"
+            />
+
+            <label for="selling_price" class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Selling Price</label>
+            <input
+                type="number"
+                step="0.01"
+                name="selling_price"
+                id="selling_price"
+                value="{{ product.selling_price }}"
+                class="bg-[#F5F7FA] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#1E3A5F] block text-sm rounded-sm w-full focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] transition-colors duration-150"
+                min="0"
+            />
+
+            <label for="image" class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Product Image</label>
+            {% if product.image %}
+            <img src="{{ product.image.url }}" class="w-20 h-20 object-cover rounded-sm border border-[#D0DBE8] mb-2" />
+            {% endif %}
+            <input
+                type="file"
+                name="image"
+                id="image"
+                accept="image/*"
+                class="bg-[#F5F7FA] mb-5 px-3 py-2.5 border border-[#D0DBE8] text-[#5A7A9F] block text-sm rounded-sm w-full"
+            />
+
+            <div class="flex justify-end gap-2">
+                <a href="{% url 'product_list' %}" class="bg-[#E2EAF3] hover:bg-[#D0DBE8] text-[#1E3A5F] text-sm font-medium px-4 py-2.5 rounded-sm transition-colors duration-150">
+                    Cancel
+                </a>
+                <button
+                    type="submit"
+                    class="bg-[#2A7A4F] hover:bg-[#226040] text-white text-sm font-medium px-4 py-2.5 rounded-sm shadow-sm transition-colors duration-200"
+                >
+                    Save Changes
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+{% endblock content %}

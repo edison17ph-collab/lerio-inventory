@@ -1,0 +1,75 @@
+{% extends "layout/base.html" %}
+{% block title %} Delete Product {% endblock title %}
+
+{% block content %}
+
+{% include "include/Sidebar.html" %}
+{% include "include/ToastMessage.html" %}
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14 bg-[#F5F7FA] min-h-screen">
+
+    <div class="mb-5">
+        <h1 class="text-xl font-bold text-[#1E3A5F]">Delete Product</h1>
+        <p class="text-xs text-[#5A7A9F] mt-0.5">This action cannot be undone</p>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mx-auto w-full md:w-1/3 bg-white border border-[#D0DBE8] rounded-sm shadow-sm p-5">
+
+            <div class="bg-[#FDE8E8] border border-[#F5C0C0] text-[#C0392B] px-4 py-3 rounded-sm mb-5 text-sm font-medium">
+                ⚠️ This action will permanently delete this product. You cannot undo it.
+            </div>
+
+            <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Product Name</label>
+            <input type="text" value="{{ product.name }}"
+                class="bg-[#E2EAF3] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#5A7A9F] block text-sm rounded-sm w-full cursor-not-allowed"
+                disabled />
+
+            <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Category</label>
+            <select class="bg-[#E2EAF3] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#5A7A9F] block text-sm rounded-sm w-full cursor-not-allowed" disabled>
+                {% for category in categories %}
+                <option value="{{ category.id }}" {% if product.category.id == category.id %}selected{% endif %}>
+                    {{ category.name }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Quantity</label>
+            <input type="number" value="{{ product.quantity }}"
+                class="bg-[#E2EAF3] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#5A7A9F] block text-sm rounded-sm w-full cursor-not-allowed"
+                disabled />
+
+            <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Buying Price</label>
+            <input type="number" step="0.01" value="{{ product.buying_price }}"
+                class="bg-[#E2EAF3] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#5A7A9F] block text-sm rounded-sm w-full cursor-not-allowed"
+                disabled />
+
+            <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Selling Price</label>
+            <input type="number" step="0.01" value="{{ product.selling_price }}"
+                class="bg-[#E2EAF3] mb-4 px-3 py-2.5 border border-[#D0DBE8] text-[#5A7A9F] block text-sm rounded-sm w-full cursor-not-allowed"
+                disabled />
+
+            {% if product.image %}
+            <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Product Image</label>
+            <img src="{{ product.image.url }}" class="w-20 h-20 object-cover rounded-sm border border-[#D0DBE8] mb-5" />
+            {% endif %}
+
+            <div class="flex justify-end gap-2 mt-2">
+                <a href="{% url 'product_list' %}"
+                    class="bg-[#E2EAF3] hover:bg-[#D0DBE8] text-[#1E3A5F] text-sm font-medium px-4 py-2.5 rounded-sm transition-colors duration-150">
+                    Cancel
+                </a>
+                <button type="submit"
+                    class="bg-[#C0392B] hover:bg-[#A93226] text-white text-sm font-medium px-4 py-2.5 rounded-sm shadow-sm transition-colors duration-200">
+                    Delete Product
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+</div>
+
+{% endblock content %}

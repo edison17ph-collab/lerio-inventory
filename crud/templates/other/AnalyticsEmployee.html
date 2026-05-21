@@ -1,0 +1,445 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Mosbak Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.1/flowbite.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .nav-item:hover { background: #F3F4F6; color: #111827; }
+        .nav-active { background: #EFF6FF; color: #1D4ED8; font-weight: 600; }
+        .nav-section {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #9CA3AF;
+            text-transform: uppercase;
+            padding: 16px 14px 4px;
+        }
+        .nav-icon { width:18px;height:18px;flex-shrink:0; }
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            border-left: 4px solid;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-2px); }
+        .stat-card.blue   { border-color: #1D4ED8; }
+        .stat-card.green  { border-color: #16A34A; }
+        .stat-card.yellow { border-color: #D97706; }
+        .stat-card.red    { border-color: #DC2626; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: #1e293b; line-height: 1; }
+        .stat-label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+        .stat-icon { width: 48px; height: 48px; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; }
+        .section-card { background: white; border-radius: 0.75rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden; }
+        .section-header { padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-weight: 700; font-size: 1rem; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+        .badge-low  { background:#FEF2F2; color:#DC2626; }
+        .badge-ok   { background:#F0FDF4; color:#16A34A; }
+        .progress-bar { height: 6px; border-radius: 3px; background: #e2e8f0; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <button data-drawer-target="logo-sidebar" data-drawer-toggle="logo-sidebar" aria-controls="logo-sidebar" type="button"
+        class="inline-flex items-center p-2 mt-3 ms-3 text-sm text-gray-500 rounded-lg sm:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200">
+        <span class="sr-only">Open sidebar</span>
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path clip-rule="evenodd" fill-rule="evenodd" d="M2 4.75A.75.75 0 012.75 4h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 4.75zm0 5A.75.75 0 012.75 9h14.5a.75.75 0 010 1.5H2.75A.75.75 0 012 9.75zm0 5A.75.75 0 012.75 14h14.5a.75.75 0 010 1.5H2.75a.75.75 0 01-.75-.75z"/>
+        </svg>
+    </button>
+
+    <aside id="logo-sidebar" class="fixed top-0 left-0 z-40 w-64 h-screen transition-transform -translate-x-full sm:translate-x-0 flex flex-col" aria-label="Sidebar">
+        <div class="flex flex-col h-full bg-white border-r border-gray-200">
+            <div class="px-4 py-5 border-b border-gray-100">
+                <div class="flex items-center gap-3 mb-3">
+                    <img src="{% static 'images/Store.jpg' %}" class="h-10 w-10 rounded-xl object-cover" alt="Logo">
+                    <div>
+                        <p class="font-bold text-gray-800 text-sm leading-tight">Mosbak Store</p>
+                        <p class="text-xs text-gray-400">Employee Portal</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-blue-50 rounded-lg px-3 py-2">
+                    <div class="w-6 h-6 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold text-blue-700">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-blue-800">{{ request.user.username }}</p>
+                        <span class="text-xs bg-blue-200 text-blue-700 px-1.5 py-0.5 rounded font-semibold">Employee</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto px-3 py-2">
+                <p class="nav-section">Menu</p>
+                <a href="/employee/dashboard" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </a>
+                <p class="nav-section">Inventory</p>
+                <a href="/stock" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                    Stock List
+                </a>
+                <a href="/stock/add" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    Add Stock
+                </a>
+                <p class="nav-section">Operations</p>
+                <a href="/sales" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.96-1.62L23 6H6"/>
+                    </svg>
+                    Sales
+                </a>
+                <a href="/sales/add" class="nav-item">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    Add Sale
+                </a>
+                <a href="/analytics" class="nav-item nav-active">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+                    </svg>
+                    Analytics
+                </a>
+            </div>
+
+            <div class="px-3 py-4 border-t border-gray-100">
+                <a href="/logout" class="nav-item text-red-500 hover:bg-red-50">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    Logout
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <div class="p-4 sm:ml-64">
+
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Analytics</h1>
+                <p class="text-sm text-gray-500 mt-1">Store performance overview</p>
+            </div>
+            <span id="last-updated" class="text-xs text-gray-400"></span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="stat-card blue">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="stat-label">Total Revenue</p>
+                        <p class="stat-value" id="stat-revenue">₱0</p>
+                        <p class="text-xs text-gray-400 mt-1" id="stat-revenue-sub"></p>
+                    </div>
+                    <div class="stat-icon" style="background:#EFF6FF;">
+                        <svg class="w-6 h-6 text-blue-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="stat-label">Total Sales</p>
+                        <p class="stat-value" id="stat-sales">0</p>
+                        <p class="text-xs text-gray-400 mt-1" id="stat-sales-sub"></p>
+                    </div>
+                    <div class="stat-icon" style="background:#F0FDF4;">
+                        <svg class="w-6 h-6 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 001.96-1.62L23 6H6"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card yellow">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="stat-label">Total Products</p>
+                        <p class="stat-value" id="stat-products">0</p>
+                        <p class="text-xs text-gray-400 mt-1" id="stat-products-sub"></p>
+                    </div>
+                    <div class="stat-icon" style="background:#FFFBEB;">
+                        <svg class="w-6 h-6 text-yellow-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card red">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="stat-label">Low Stock</p>
+                        <p class="stat-value">{{ low_stock_count }}</p>
+                        <p class="text-xs text-gray-400 mt-1">items need restocking</p>
+                    </div>
+                    <div class="stat-icon" style="background:#FEF2F2;">
+                        <svg class="w-6 h-6 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <div class="section-card">
+                <div class="section-header">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>
+                    </svg>
+                    Sales Revenue (Last 7 Days)
+                </div>
+                <div class="p-4">
+                    <canvas id="salesChart" height="200"></canvas>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.21 15.89A10 10 0 118 2.83"/><path d="M22 12A10 10 0 0012 2v10z"/>
+                    </svg>
+                    Sales by Category
+                </div>
+                <div class="p-4">
+                    <canvas id="categoryChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="section-card">
+                <div class="section-header">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+                    </svg>
+                    Top Selling Products
+                </div>
+                <div class="p-4">
+                    <div id="top-products-list" class="space-y-4"></div>
+                </div>
+            </div>
+            <div class="section-card">
+                <div class="section-header">
+                    <svg class="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    Low Stock Alerts
+                </div>
+                <div class="p-4">
+                    <div id="low-stock-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const salesData = [
+            {% for sale in sales %}
+            {
+                product: "{{ sale.product.name|escapejs }}",
+                category: "{{ sale.product.category.name|escapejs }}",
+                quantity: {{ sale.quantity_sold }},
+                total: {{ sale.total_price }},
+                date: "{{ sale.date_sold|date:'Y-m-d' }}"
+            },
+            {% endfor %}
+        ];
+
+        const productsData = [
+            {% for product in products %}
+            {
+                name: "{{ product.name|escapejs }}",
+                category: "{{ product.category.name|escapejs }}",
+                quantity: {{ product.quantity }},
+                selling_price: {{ product.selling_price }},
+                buying_price: {{ product.buying_price }}
+            },
+            {% endfor %}
+        ];
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('last-updated').textContent = 'Last updated: ' + new Date().toLocaleString();
+
+            const totalRevenue = salesData.reduce((s, x) => s + parseFloat(x.total), 0);
+            const totalSalesCount = salesData.length;
+            const totalQtySold = salesData.reduce((s, x) => s + x.quantity, 0);
+            const totalProducts = productsData.length;
+
+            document.getElementById('stat-revenue').textContent = '₱' + totalRevenue.toLocaleString('en-PH', { minimumFractionDigits: 2 });
+            document.getElementById('stat-revenue-sub').textContent = totalSalesCount + ' transactions';
+            document.getElementById('stat-sales').textContent = totalQtySold;
+            document.getElementById('stat-sales-sub').textContent = totalSalesCount + ' transactions recorded';
+            document.getElementById('stat-products').textContent = totalProducts;
+            document.getElementById('stat-products-sub').textContent = productsData.filter(p => p.quantity > 0).length + ' in stock';
+
+            const last7 = [];
+            const last7Labels = [];
+            for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = d.getFullYear() + '-' +
+        String(d.getMonth() + 1).padStart(2, '0') + '-' +
+        String(d.getDate()).padStart(2, '0');
+    last7Labels.push(d.toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }));
+    const dayTotal = salesData.filter(s => s.date === key).reduce((sum, s) => sum + parseFloat(s.total), 0);
+    last7.push(dayTotal);
+}
+
+            new Chart(document.getElementById('salesChart'), {
+                type: 'bar',
+                data: {
+                    labels: last7Labels,
+                    datasets: [{
+                        label: 'Revenue (₱)',
+                        data: last7,
+                        backgroundColor: 'rgba(29, 78, 216, 0.15)',
+                        borderColor: '#1D4ED8',
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: v => '₱' + v.toLocaleString() }, grid: { color: '#f1f5f9' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const catTotals = {};
+            salesData.forEach(s => { catTotals[s.category] = (catTotals[s.category] || 0) + parseFloat(s.total); });
+            const catLabels = Object.keys(catTotals);
+            const catValues = Object.values(catTotals);
+            const catColors = ['#1D4ED8','#16A34A','#D97706','#DC2626','#7C3AED','#0891B2','#DB2777','#65A30D'];
+
+            if (catLabels.length > 0) {
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{ data: catValues, backgroundColor: catColors.slice(0, catLabels.length), borderWidth: 2, borderColor: '#fff' }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } },
+                            tooltip: { callbacks: { label: ctx => ' ₱' + ctx.parsed.toLocaleString('en-PH', { minimumFractionDigits: 2 }) } }
+                        }
+                    }
+                });
+            } else {
+                document.getElementById('categoryChart').parentElement.innerHTML = '<p class="text-center text-gray-400 py-12">No sales data yet.</p>';
+            }
+
+            const productTotals = {};
+            salesData.forEach(s => {
+                if (!productTotals[s.product]) productTotals[s.product] = { qty: 0, revenue: 0 };
+                productTotals[s.product].qty += s.quantity;
+                productTotals[s.product].revenue += parseFloat(s.total);
+            });
+
+            const topProducts = Object.entries(productTotals).sort((a, b) => b[1].qty - a[1].qty).slice(0, 5);
+            const maxQty = topProducts.length > 0 ? topProducts[0][1].qty : 1;
+            const rankColors = ['#F59E0B','#9CA3AF','#B45309','#6B7280','#6B7280'];
+            const rankLabels = ['1st','2nd','3rd','4th','5th'];
+            const barColors = ['#1D4ED8', '#16A34A', '#D97706', '#7C3AED', '#0891B2'];
+
+            const topList = document.getElementById('top-products-list');
+            if (topProducts.length === 0) {
+                topList.innerHTML = '<p class="text-center text-gray-400 py-8">No sales data yet.</p>';
+            } else {
+                topProducts.forEach(([name, data], i) => {
+                    const pct = Math.round((data.qty / maxQty) * 100);
+                    topList.innerHTML += `
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold px-1.5 py-0.5 rounded" style="background:${rankColors[i]}22;color:${rankColors[i]}">${rankLabels[i]}</span>
+                                    <span class="text-sm font-semibold text-gray-800">${name}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-bold text-gray-800">${data.qty} sold</span>
+                                    <span class="text-xs text-gray-400 ml-2">₱${data.revenue.toLocaleString('en-PH', {minimumFractionDigits:2})}</span>
+                                </div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width:${pct}%;background:${barColors[i]};"></div>
+                            </div>
+                        </div>`;
+                });
+            }
+
+            const lowList = document.getElementById('low-stock-list');
+            const lowStockProducts = productsData.filter(p => p.quantity > 0 && p.quantity <= 5).sort((a, b) => a.quantity - b.quantity);
+            const outOfStockProducts = productsData.filter(p => p.quantity === 0);
+            const alertProducts = [...outOfStockProducts, ...lowStockProducts].slice(0, 8);
+
+            if (alertProducts.length === 0) {
+                lowList.innerHTML = '<p class="text-center text-gray-400 py-8">All products are well stocked.</p>';
+            } else {
+                alertProducts.forEach(p => {
+                    const isOut = p.quantity === 0;
+                    const badgeClass = isOut ? 'bg-gray-100 text-gray-600' : 'badge-low';
+                    const badgeText = isOut ? 'Out of Stock' : 'Low Stock';
+                    lowList.innerHTML += `
+                        <div class="flex items-center justify-between p-3 rounded-lg border border-gray-100 hover:bg-gray-50">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-800">${p.name}</p>
+                                <p class="text-xs text-gray-400">${p.category}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm font-bold text-gray-700">${p.quantity} pcs</span>
+                                <span class="text-xs font-semibold px-2 py-1 rounded-full ${badgeClass}">${badgeText}</span>
+                            </div>
+                        </div>`;
+                });
+            }
+        });
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.1/flowbite.min.js"></script>
+</body>
+</html>

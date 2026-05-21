@@ -1,0 +1,337 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Mosbak Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0D1B3E 0%, #1A2F5E 50%, #0D1B3E 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .arc-deco {
+            position: fixed;
+            border-radius: 50%;
+            border: 1px solid rgba(232,193,56,0.12);
+            pointer-events: none;
+        }
+        .auth-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(16px);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 440px;
+            overflow: hidden;
+            position: relative;
+        }
+        .tab-bar {
+            display: flex;
+            background: rgba(0,0,0,0.25);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .tab-btn.active { color: #E8C138; }
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 20%; right: 20%;
+            height: 2px;
+            background: #E8C138;
+            border-radius: 2px 2px 0 0;
+        }
+        .panels {
+            display: flex;
+            transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+            width: 200%;
+        }
+        .panels.show-register { transform: translateX(-50%); }
+        .panel { width: 50%; flex-shrink: 0; padding: 28px 32px 32px; }
+        .input-field {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: white;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: #E8C138;
+            background: rgba(255,255,255,0.11);
+            box-shadow: 0 0 0 3px rgba(232,193,56,0.1);
+        }
+        .input-field::placeholder { color: rgba(255,255,255,0.35); }
+        .input-label {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 6px;
+        }
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            color: white;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, #1D4ED8, #1e40af);
+            transition: all 0.2s;
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(29,78,216,0.4); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-register { background: linear-gradient(135deg, #1E3A5F, #16304F); }
+        .btn-register:hover { box-shadow: 0 6px 20px rgba(30,58,95,0.5); }
+        .logo-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2.5px solid #E8C138; }
+        .msg-error { background: rgba(153,27,27,0.4); border: 1px solid rgba(220,38,38,0.4); color: #FCA5A5; }
+        .msg-success { background: rgba(20,83,45,0.4); border: 1px solid rgba(34,197,94,0.4); color: #86EFAC; }
+        .emp-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(29,78,216,0.2);
+            border: 1px solid rgba(29,78,216,0.35);
+            color: #93C5FD;
+            font-size: 0.65rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 4px 10px; border-radius: 99px;
+        }
+        .divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 20px 0; }
+        .field-group { margin-bottom: 16px; }
+        .field-row { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; margin-bottom: 16px; }
+        .field-row-divider { background: rgba(255,255,255,0.08); }
+        .role-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+        .role-btn {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .role-btn.active-employee {
+            background: rgba(29,78,216,0.2);
+            border-color: rgba(29,78,216,0.5);
+            color: #93C5FD;
+        }
+        .role-btn.active-admin {
+            background: rgba(220,38,38,0.2);
+            border-color: rgba(220,38,38,0.5);
+            color: #FCA5A5;
+        }
+        .admin-code-wrap {
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.35s ease, opacity 0.25s ease;
+        }
+        .admin-code-wrap.open {
+            max-height: 120px;
+            opacity: 1;
+        }
+        .admin-code-inner {
+            background: rgba(220,38,38,0.07);
+            border: 1px solid rgba(220,38,38,0.2);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+        .admin-code-inner .input-field { border-color: rgba(220,38,38,0.25); }
+        .admin-code-inner .input-field:focus { border-color: #ef4444; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+        .admin-code-inner .input-label { color: rgba(252,165,165,0.7); }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen px-4 py-8 relative">
+
+    <div class="arc-deco" style="width:500px;height:500px;top:-200px;right:-100px;"></div>
+    <div class="arc-deco" style="width:350px;height:350px;top:-100px;right:-50px;border-color:rgba(192,57,43,0.12);"></div>
+    <div class="arc-deco" style="width:280px;height:280px;bottom:-140px;left:-100px;"></div>
+    <div class="arc-deco" style="width:180px;height:180px;bottom:-80px;left:-40px;border-color:rgba(192,57,43,0.1);"></div>
+
+    <div class="auth-card relative z-10">
+
+        <div class="flex flex-col items-center pt-8 pb-5 px-8">
+            <img src="{% static 'images/Store.jpg' %}" alt="Mosbak Logo" class="logo-img mb-3">
+            <h1 class="text-2xl font-black text-white tracking-widest">MOSBAK</h1>
+            <p class="text-xs tracking-widest text-yellow-400 font-semibold mt-0.5">SARI SARI STORE</p>
+        </div>
+
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+            <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Create Account</button>
+        </div>
+
+        {% if messages %}
+        <div class="px-8 pt-4">
+            {% for message in messages %}
+            <div class="p-3 rounded-lg text-xs font-medium mb-2 {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="panels" id="panels">
+
+            <div class="panel">
+                <form method="POST" action="/login/">
+                    {% csrf_token %}
+                    <input type="hidden" name="login_role" id="login_role" value="employee">
+
+                    <div class="role-toggle">
+                        <button type="button" class="role-btn active-employee" id="btn-employee" onclick="selectRole('employee')">🔵 Employee</button>
+                        <button type="button" class="role-btn" id="btn-admin" onclick="selectRole('admin')">🔴 Admin</button>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="input-label">Username</label>
+                        <input type="text" name="username" required placeholder="Enter your username" class="input-field">
+                    </div>
+                    <div class="field-group">
+                        <label class="input-label">Password</label>
+                        <input type="password" name="password" required placeholder="Enter your password" class="input-field">
+                    </div>
+
+                    <div class="admin-code-wrap" id="admin-code-wrap">
+                        <div class="admin-code-inner">
+                            <label class="input-label">Admin Access Code</label>
+                            <input type="password" name="admin_code" id="admin_code" placeholder="Enter admin code" class="input-field">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Sign In</button>
+                </form>
+
+                <hr class="divider">
+                <div class="flex justify-center gap-6 text-xs text-gray-500">
+                    <span>🔴 Admin — Full Access</span>
+                    <span>🔵 Employee — Limited</span>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <p class="text-white font-bold text-sm">Employee Registration</p>
+                        <p class="text-gray-400 text-xs mt-0.5">Create a new employee account</p>
+                    </div>
+                    <span class="emp-badge">
+                        <svg width="10" height="10" viewBox="0 0 20 20" fill="currentColor"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"/></svg>
+                        Employee
+                    </span>
+                </div>
+
+                <form method="POST" action="/register/">
+                    {% csrf_token %}
+
+                    <div class="field-row">
+                        <div>
+                            <label class="input-label">First Name</label>
+                            <input type="text" name="first_name" required placeholder="Juan" class="input-field">
+                        </div>
+                        <div class="field-row-divider"></div>
+                        <div>
+                            <label class="input-label">Last Name</label>
+                            <input type="text" name="last_name" required placeholder="Dela Cruz" class="input-field">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="input-label">Username</label>
+                        <input type="text" name="username" required placeholder="Choose a username" class="input-field">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="input-label">Email <span class="text-gray-500 normal-case font-normal tracking-normal">(optional)</span></label>
+                        <input type="email" name="email" placeholder="you@example.com" class="input-field">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="input-label">Password</label>
+                        <input type="password" name="password1" required placeholder="Create a password" class="input-field">
+                    </div>
+
+                    <div class="field-group">
+                        <label class="input-label">Confirm Password</label>
+                        <input type="password" name="password2" required placeholder="Repeat your password" class="input-field">
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-register mt-1">Create Employee Account</button>
+                </form>
+
+                <hr class="divider">
+                <p class="text-center text-xs text-gray-500">Already have an account? <button onclick="switchTab('login')" class="text-yellow-400 font-semibold hover:underline bg-transparent border-none cursor-pointer">Sign in here</button></p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            const panels = document.getElementById('panels');
+            const loginBtn = document.getElementById('tab-login');
+            const registerBtn = document.getElementById('tab-register');
+            if (tab === 'register') {
+                panels.classList.add('show-register');
+                loginBtn.classList.remove('active');
+                registerBtn.classList.add('active');
+            } else {
+                panels.classList.remove('show-register');
+                loginBtn.classList.add('active');
+                registerBtn.classList.remove('active');
+            }
+        }
+
+        function selectRole(role) {
+            const wrap = document.getElementById('admin-code-wrap');
+            const codeInput = document.getElementById('admin_code');
+            const roleInput = document.getElementById('login_role');
+            const btnE = document.getElementById('btn-employee');
+            const btnA = document.getElementById('btn-admin');
+
+            if (role === 'admin') {
+                wrap.classList.add('open');
+                codeInput.required = true;
+                roleInput.value = 'admin';
+                btnA.classList.add('active-admin');
+                btnE.classList.remove('active-employee');
+            } else {
+                wrap.classList.remove('open');
+                codeInput.required = false;
+                codeInput.value = '';
+                roleInput.value = 'employee';
+                btnE.classList.add('active-employee');
+                btnA.classList.remove('active-admin');
+            }
+        }
+    </script>
+</body>
+</html>

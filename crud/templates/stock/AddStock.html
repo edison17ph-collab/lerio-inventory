@@ -1,0 +1,145 @@
+{% extends "layout/base.html" %}
+{% block title %} Add Stock {% endblock title %}
+
+{% block content %}
+
+{% include "include/Sidebar.html" %}
+{% include "include/ToastMessage.html" %}
+
+<div class="p-4 sm:ml-64 mt-16 md:mt-14 bg-[#F5F7FA] min-h-screen">
+
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-xl font-bold text-[#1E3A5F]">Add Stock</h1>
+            <p class="text-xs text-[#5A7A9F] mt-0.5">Restock a product from a supplier</p>
+        </div>
+        <a href="/stock" class="bg-[#E2EAF3] hover:bg-[#D0DBE8] text-[#1E3A5F] text-sm font-medium px-4 py-2.5 rounded-sm transition-colors duration-150">
+            ← Back
+        </a>
+    </div>
+
+    <div class="flex items-center gap-4 mb-5 text-xs text-[#5A7A9F]">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> Out of stock (0)</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-400 inline-block"></span> Low stock (1–5)</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-green-500 inline-block"></span> In stock</span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <div class="bg-white border border-[#D0DBE8] rounded-sm shadow-sm p-5">
+            <h2 class="text-xs font-bold text-[#1E3A5F] mb-4 uppercase tracking-wide flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                </svg>
+                Stock Entry Form
+            </h2>
+
+            <form method="POST" action="/stock/add/">
+                {% csrf_token %}
+
+                <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Product</label>
+                <select name="product" required
+                    class="bg-[#F5F7FA] mb-4 border border-[#D0DBE8] text-[#1E3A5F] text-sm rounded-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] block w-full px-3 py-2.5 transition-colors duration-150">
+                    <option value="">-- Select Product --</option>
+                    {% for product in products %}
+                    <option value="{{ product.id }}"
+                        {% if product.quantity == 0 %}style="color:#DC2626;font-weight:bold;"
+                        {% elif product.quantity <= 5 %}style="color:#D97706;font-weight:bold;"{% endif %}>
+                        {{ product.name }}
+                        {% if product.quantity == 0 %}— OUT OF STOCK
+                        {% elif product.quantity <= 5 %}— Low ({{ product.quantity }} left)
+                        {% else %}({{ product.quantity }} in stock){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Supplier</label>
+                <select name="supplier" required
+                    class="bg-[#F5F7FA] mb-4 border border-[#D0DBE8] text-[#1E3A5F] text-sm rounded-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] block w-full px-3 py-2.5 transition-colors duration-150">
+                    <option value="">-- Select Supplier --</option>
+                    {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label class="block text-xs font-semibold text-[#1E3A5F] mb-1 uppercase tracking-wide">Quantity to Add</label>
+                <input type="number" name="quantity_added" min="1" required
+                    class="bg-[#F5F7FA] mb-5 border border-[#D0DBE8] text-[#1E3A5F] text-sm rounded-sm focus:outline-none focus:ring-2 focus:ring-[#1E3A5F] focus:border-[#1E3A5F] block w-full px-3 py-2.5 transition-colors duration-150"
+                    placeholder="Enter quantity">
+
+                <div class="flex justify-end gap-2">
+                    <a href="/stock"
+                        class="text-sm font-medium px-4 py-2.5 rounded-sm transition-colors duration-150"
+                        style="background-color:#E2EAF3;color:#1E3A5F;">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                        class="text-sm font-medium px-4 py-2.5 rounded-sm shadow-sm transition-colors duration-200 text-white flex items-center gap-2"
+                        style="background-color:#2A7A4F;">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                        Add Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white border border-[#D0DBE8] rounded-sm shadow-sm p-5">
+            <h2 class="text-xs font-bold text-[#1E3A5F] mb-4 uppercase tracking-wide flex items-center gap-2">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/>
+                    <line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+                </svg>
+                Current Stock Levels
+            </h2>
+
+            <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                {% for product in products %}
+                <div class="flex items-center justify-between px-3 py-2 rounded-sm border
+                    {% if product.quantity == 0 %}border-red-200 bg-red-50
+                    {% elif product.quantity <= 5 %}border-orange-200 bg-orange-50
+                    {% else %}border-[#D0DBE8] bg-[#F5F7FA]{% endif %}">
+                    <div class="flex items-center gap-2">
+                        {% if product.quantity == 0 %}
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0"></span>
+                        {% elif product.quantity <= 5 %}
+                            <span class="w-2.5 h-2.5 rounded-full bg-orange-400 flex-shrink-0"></span>
+                        {% else %}
+                            <span class="w-2.5 h-2.5 rounded-full bg-green-500 flex-shrink-0"></span>
+                        {% endif %}
+                        <span class="text-sm font-medium
+                            {% if product.quantity == 0 %}text-red-700
+                            {% elif product.quantity <= 5 %}text-orange-700
+                            {% else %}text-[#1E3A5F]{% endif %}">
+                            {{ product.name }}
+                        </span>
+                    </div>
+                    {% if product.quantity == 0 %}
+                        <span class="inline-flex items-center gap-1 text-xs font-bold bg-red-100 text-red-700 px-2 py-1 rounded-full">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                            Out of Stock
+                        </span>
+                    {% elif product.quantity <= 5 %}
+                        <span class="inline-flex items-center gap-1 text-xs font-bold bg-orange-100 text-orange-700 px-2 py-1 rounded-full">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            {{ product.quantity }} pcs
+                        </span>
+                    {% else %}
+                        <span class="inline-flex items-center gap-1 text-xs font-medium bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            {{ product.quantity }} pcs
+                        </span>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-center text-[#5A7A9F] text-sm py-8">No products found.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock content %}

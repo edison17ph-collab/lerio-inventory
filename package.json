@@ -1,0 +1,1 @@
+{"scripts":{"tailwind":"npx tailwindcss -i ./crud/static/css/input.css -o ./crud/static/css/output.css --watch"},"dependencies":{"@tailwindcss/cli":"^4.3.0","flowbite":"^4.0.2"},"devDependencies":{"autoprefixer":"^10.5.0","postcss":"^8.5.14","tailwindcss":"^4.3.0"}}
